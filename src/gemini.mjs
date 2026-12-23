@@ -2,25 +2,55 @@ const GEMINI_BASE_URL =
   'https://generativelanguage.googleapis.com/v1beta/models';
 
 /**
- * Calls the Gemini generateContent REST API.
+ * Calls the Gemini generateContent REST API, retrying on transient 503/429 errors.
  */
-async function callGemini(apiKey, model, payload) {
+async function callGemini(apiKey, model, payload, retries = 2) {
   const url = `${GEMINI_BASE_URL}/${model}:generateContent`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify(payload),
-  });
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(payload),
+    });
 
-  if (!res.ok) {
+    if (res.ok) {
+      return res.json();
+    }
+
     const errText = await res.text();
+    const isTransient = res.status === 503 || res.status === 429;
+    if (isTransient && attempt < retries) {
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+      continue;
+    }
     throw new Error(`Gemini API (${model}) failed [${res.status}]: ${errText}`);
   }
+}
 
-  return res.json();
+const FALLBACK_TEXT_MODELS = [
+  'gemini-flash-latest',
+  'gemini-3.5-flash',
+  'gemini-3-flash-preview',
+];
+
+async function callGeminiTextWithFallback(apiKey, primaryModel, payload) {
+  const models = [
+    primaryModel,
+    ...FALLBACK_TEXT_MODELS.filter((m) => m !== primaryModel),
+  ];
+  let lastError;
+  for (const model of models) {
+    try {
+      return await callGemini(apiKey, model, payload, 1);
+    } catch (err) {
+      lastError = err;
+      console.warn(`Text model ${model} failed, trying next:`, err.message);
+    }
+  }
+  throw lastError;
 }
 
 /**
@@ -49,7 +79,7 @@ Return ONLY valid JSON with these exact keys:
   "subtext": "Short poster subtext (5-8 words max, e.g. MTN, Airtel, Glo & 9mobile 24/7)"
 }`;
 
-  const data = await callGemini(apiKey, model, {
+  const data = await callGeminiTextWithFallback(apiKey, model, {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.85,
