@@ -2,7 +2,8 @@ import { resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import { ROOT_DIR } from './config.mjs';
 
-const FONT_PATH = resolve(ROOT_DIR, 'assets', 'fonts', 'Inter.ttf');
+const FONT_REGULAR = resolve(ROOT_DIR, 'assets', 'fonts', 'Roboto-Regular.ttf');
+const FONT_BOLD = resolve(ROOT_DIR, 'assets', 'fonts', 'Roboto-Bold.ttf');
 
 function escapeXml(str) {
   return String(str)
@@ -52,7 +53,7 @@ export function renderBrandedPoster({ brand, service, headline, subtext }) {
   const headlineSvg = headlineLines
     .map(
       (line, i) =>
-        `<text x="90" y="${headlineStartY + i * headlineLineHeight}" font-family="Inter" font-size="70" font-weight="800" fill="#ffffff" letter-spacing="-1">${escapeXml(
+        `<text x="90" y="${headlineStartY + i * headlineLineHeight}" font-family="Roboto" font-size="70" font-weight="800" fill="#ffffff" letter-spacing="-1">${escapeXml(
           line
         )}</text>`
     )
@@ -63,7 +64,7 @@ export function renderBrandedPoster({ brand, service, headline, subtext }) {
   const subtextSvg = subtextLines
     .map(
       (line, i) =>
-        `<text x="90" y="${subtextStartY + i * 48}" font-family="Inter" font-size="34" font-weight="500" fill="#bae6fd">${escapeXml(
+        `<text x="90" y="${subtextStartY + i * 48}" font-family="Roboto" font-size="34" font-weight="500" fill="#bae6fd">${escapeXml(
           line
         )}</text>`
     )
@@ -78,7 +79,7 @@ export function renderBrandedPoster({ brand, service, headline, subtext }) {
       const pillW = Math.max(110, p.length * 18 + 48);
       const svg = `
         <rect x="${pillX}" y="${pillY}" width="${pillW}" height="52" rx="26" fill="rgba(14,165,233,0.18)" stroke="${lightCyan}" stroke-opacity="0.45" stroke-width="2"/>
-        <text x="${pillX + pillW / 2}" y="${pillY + 34}" text-anchor="middle" font-family="Inter" font-size="24" font-weight="700" fill="#ffffff">${label}</text>`;
+        <text x="${pillX + pillW / 2}" y="${pillY + 34}" text-anchor="middle" font-family="Roboto" font-size="24" font-weight="700" fill="#ffffff">${label}</text>`;
       pillX += pillW + 16;
       return svg;
     })
@@ -119,10 +120,10 @@ export function renderBrandedPoster({ brand, service, headline, subtext }) {
 
   <!-- Top Brand Header -->
   <rect x="90" y="100" width="210" height="54" rx="27" fill="${primaryBlue}"/>
-  <text x="195" y="136" text-anchor="middle" font-family="Inter" font-size="26" font-weight="800" fill="#ffffff" letter-spacing="3">SUBMEANS</text>
+  <text x="195" y="136" text-anchor="middle" font-family="Roboto" font-size="26" font-weight="800" fill="#ffffff" letter-spacing="3">SUBMEANS</text>
 
   <rect x="320" y="100" width="320" height="54" rx="27" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-  <text x="480" y="135" text-anchor="middle" font-family="Inter" font-size="21" font-weight="600" fill="${lightCyan}">${escapeXml(
+  <text x="480" y="135" text-anchor="middle" font-family="Roboto" font-size="21" font-weight="600" fill="${lightCyan}">${escapeXml(
     service.name.toUpperCase()
   )}</text>
 
@@ -134,20 +135,20 @@ export function renderBrandedPoster({ brand, service, headline, subtext }) {
   ${subtextSvg}
 
   <!-- Providers Label & Pills -->
-  <text x="90" y="712" font-family="Inter" font-size="20" font-weight="600" fill="#7dd3fc" letter-spacing="2">SUPPORTED NETWORKS &amp; BILLERS</text>
+  <text x="90" y="712" font-family="Roboto" font-size="20" font-weight="600" fill="#7dd3fc" letter-spacing="2">SUPPORTED NETWORKS &amp; BILLERS</text>
   ${providerPillsSvg}
 
   <!-- Bottom CTA Bar -->
   <rect x="90" y="860" width="900" height="110" rx="28" fill="url(#ctaGrad)"/>
-  <text x="135" y="925" font-family="Inter" font-size="34" font-weight="800" fill="#ffffff">Visit www.submeans.com</text>
-  <text x="945" y="923" text-anchor="end" font-family="Inter" font-size="22" font-weight="600" fill="#e0f2fe">Fast • Reliable • 24/7</text>
+  <text x="135" y="925" font-family="Roboto" font-size="34" font-weight="800" fill="#ffffff">Visit www.submeans.com</text>
+  <text x="945" y="923" text-anchor="end" font-family="Roboto" font-size="22" font-weight="600" fill="#e0f2fe">Fast • Reliable • 24/7</text>
 </svg>`;
 
   const resvg = new Resvg(svg, {
     font: {
-      fontFiles: [FONT_PATH],
+      fontFiles: [FONT_REGULAR, FONT_BOLD],
       loadSystemFonts: false,
-      defaultFontFamily: 'Inter',
+      defaultFontFamily: 'Roboto',
     },
     fitTo: {
       mode: 'width',
