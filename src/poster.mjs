@@ -162,3 +162,130 @@ export function renderBrandedPoster({ brand, service, headline, subtext }) {
     mimeType: 'image/png',
   };
 }
+
+/**
+ * Renders a 1080x1920 (9:16) vertical video scene slide PNG for Phase 2 Reels/TikTok/Status.
+ */
+export function renderVideoSceneSlide({
+  brand,
+  service,
+  sceneIndex,
+  badge,
+  headline,
+  subtext,
+}) {
+  const { primaryBlue, skyBlue, lightCyan, deepSapphire } = brand.colors;
+  const headlineLines = wrapLines(headline, 15, 3);
+  const subtextLines = wrapLines(subtext, 28, 3);
+  const providers = (service.providers || []).slice(0, 4);
+
+  const accentColors = [skyBlue, lightCyan, '#22d3ee'];
+  const accent = accentColors[sceneIndex % accentColors.length];
+
+  const headlineStartY = 660;
+  const headlineLineHeight = 104;
+  const headlineSvg = headlineLines
+    .map(
+      (line, i) =>
+        `<text x="540" y="${headlineStartY + i * headlineLineHeight}" text-anchor="middle" font-family="Roboto" font-size="84" font-weight="700" fill="#ffffff">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n');
+
+  const subtextStartY =
+    headlineStartY + headlineLines.length * headlineLineHeight + 50;
+  const subtextSvg = subtextLines
+    .map(
+      (line, i) =>
+        `<text x="540" y="${subtextStartY + i * 56}" text-anchor="middle" font-family="Roboto" font-size="40" font-weight="400" fill="#bae6fd">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n');
+
+  // Show provider pills on scene 2 (index 1)
+  let extraSvg = '';
+  if (sceneIndex === 1 && providers.length > 0) {
+    const totalW = providers.reduce(
+      (sum, p) => sum + Math.max(150, p.length * 22 + 56) + 18,
+      -18
+    );
+    let px = Math.max(70, (1080 - totalW) / 2);
+    extraSvg = providers
+      .map((p) => {
+        const w = Math.max(150, p.length * 22 + 56);
+        const s = `
+          <rect x="${px}" y="1220" width="${w}" height="64" rx="32" fill="rgba(14,165,233,0.22)" stroke="${lightCyan}" stroke-width="2"/>
+          <text x="${px + w / 2}" y="1261" text-anchor="middle" font-family="Roboto" font-size="28" font-weight="700" fill="#ffffff">${escapeXml(
+          p
+        )}</text>`;
+        px += w + 18;
+        return s;
+      })
+      .join('\n');
+  }
+
+  // Highlighted CTA button on scene 3 (index 2)
+  if (sceneIndex === 2) {
+    extraSvg = `
+      <rect x="140" y="1210" width="800" height="116" rx="58" fill="${primaryBlue}" stroke="${lightCyan}" stroke-width="3"/>
+      <text x="540" y="1282" text-anchor="middle" font-family="Roboto" font-size="40" font-weight="700" fill="#ffffff">www.submeans.com</text>`;
+  }
+
+  const svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${deepSapphire}"/>
+      <stop offset="60%" stop-color="#0b2956"/>
+      <stop offset="100%" stop-color="${primaryBlue}"/>
+    </linearGradient>
+    <radialGradient id="vglow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="${accent}" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="${deepSapphire}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#vbg)"/>
+  <rect width="1080" height="1920" fill="url(#vglow)"/>
+
+  <!-- Decorative rings -->
+  <circle cx="540" cy="860" r="420" fill="none" stroke="${lightCyan}" stroke-opacity="0.1" stroke-width="3"/>
+  <circle cx="540" cy="860" r="560" fill="none" stroke="${lightCyan}" stroke-opacity="0.06" stroke-width="2"/>
+
+  <!-- Top Brand Pill -->
+  <rect x="340" y="180" width="400" height="72" rx="36" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <text x="540" y="227" text-anchor="middle" font-family="Roboto" font-size="32" font-weight="700" fill="#ffffff" letter-spacing="5">SUBMEANS</text>
+
+  <!-- Scene Badge -->
+  <rect x="390" y="500" width="300" height="58" rx="29" fill="${accent}"/>
+  <text x="540" y="538" text-anchor="middle" font-family="Roboto" font-size="26" font-weight="700" fill="${deepSapphire}" letter-spacing="2">${escapeXml(
+    badge.toUpperCase()
+  )}</text>
+
+  <!-- Main Copy -->
+  ${headlineSvg}
+  ${subtextSvg}
+  ${extraSvg}
+
+  <!-- Bottom Footer -->
+  <text x="540" y="1720" text-anchor="middle" font-family="Roboto" font-size="30" font-weight="700" fill="#ffffff">${escapeXml(
+    service.name
+  )}</text>
+  <text x="540" y="1770" text-anchor="middle" font-family="Roboto" font-size="24" font-weight="400" fill="#7dd3fc">Fast • Reliable • 24/7  |  www.submeans.com</text>
+</svg>`;
+
+  const resvg = new Resvg(svg, {
+    font: {
+      fontFiles: [FONT_REGULAR, FONT_BOLD],
+      loadSystemFonts: false,
+      defaultFontFamily: 'Roboto',
+    },
+    fitTo: {
+      mode: 'width',
+      value: 1080,
+    },
+  });
+
+  return resvg.render().asPng();
+}

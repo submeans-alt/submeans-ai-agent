@@ -8,6 +8,7 @@
   },
   "scripts": {
     "generate": "node src/generate.mjs",
+    "generate:video": "node src/generate-video.mjs",
     "set-webhook": "node src/set-webhook.mjs"
   },
   "dependencies": {

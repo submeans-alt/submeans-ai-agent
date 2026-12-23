@@ -1,0 +1,50 @@
+name: Daily Submeans Video
+
+on:
+  schedule:
+    # Runs daily at 6:00 PM WAT (17:00 UTC)
+    - cron: '0 17 * * *'
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service to advertise'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - data
+          - airtime
+          - cable
+          - electricity
+          - exam
+
+jobs:
+  generate-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Node dependencies
+        run: npm install --omit=dev
+
+      - name: Install FFmpeg and Nigerian English TTS
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pip
+          pip3 install --quiet edge-tts
+
+      - name: Generate 9:16 video and send Telegram preview
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          SERVICE_ID: ${{ inputs.service || 'auto' }}
+        run: node src/generate-video.mjs

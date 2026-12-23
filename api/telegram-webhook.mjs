@@ -5,6 +5,7 @@ import {
   clearInlineKeyboard,
   postPhotoToChannel,
   postTextToChannel,
+  postVideoToChannel,
   sendMessage,
 } from '../src/telegram.mjs';
 
@@ -80,7 +81,15 @@ async function handleCallbackQuery(env, cq) {
     });
 
     const photos = cq.message?.photo;
-    if (Array.isArray(photos) && photos.length > 0) {
+    const video = cq.message?.video;
+    if (video?.file_id) {
+      await postVideoToChannel({
+        botToken: env.telegramBotToken,
+        channelId: env.telegramChannelId,
+        videoFileId: video.file_id,
+        caption: cq.message.caption || '',
+      });
+    } else if (Array.isArray(photos) && photos.length > 0) {
       const largestPhoto = photos[photos.length - 1];
       await postPhotoToChannel({
         botToken: env.telegramBotToken,
@@ -135,6 +144,23 @@ async function handleCallbackQuery(env, cq) {
     return;
   }
 
+  if (action === 'regen_video') {
+    await answerCallbackQuery({
+      botToken: env.telegramBotToken,
+      callbackQueryId: cq.id,
+      text: 'Triggering fresh video...',
+    });
+
+    await clearInlineKeyboard({
+      botToken: env.telegramBotToken,
+      chatId,
+      messageId,
+    });
+
+    await triggerVideoWorkflowOrExplain(env, chatId, serviceId);
+    return;
+  }
+
   if (action === 'skip') {
     await answerCallbackQuery({
       botToken: env.telegramBotToken,
@@ -170,6 +196,9 @@ async function handleAdminCommand(env, message) {
       text: `⚡ Generating Submeans advert (${serviceArg})...`,
     });
     await runAdvertGeneration(serviceArg);
+  } else if (text.startsWith('/video')) {
+    const [, serviceArg = 'auto'] = text.split(/\s+/);
+    await triggerVideoWorkflowOrExplain(env, chatId, serviceArg);
   } else if (text === '/start' || text === '/help') {
     await sendMessage({
       botToken: env.telegramBotToken,
@@ -177,8 +206,52 @@ async function handleAdminCommand(env, message) {
       text:
         '👋 Submeans Marketing Bot is ready!\n\n' +
         'Commands:\n' +
-        '• /generate — Create today’s advert\n' +
-        '• /generate data — Create a Data advert (or: airtime, cable, electricity, exam)',
+        '• /generate — Create today’s poster advert\n' +
+        '• /generate data — Poster for a service (data, airtime, cable, electricity, exam)\n' +
+        '• /video — Create a 9:16 vertical video (Reels / TikTok / Status)',
     });
   }
+}
+
+async function triggerVideoWorkflowOrExplain(env, chatId, serviceId) {
+  const ghToken = process.env.GITHUB_TOKEN;
+  const ghRepo = process.env.GITHUB_REPO || 'submeans-alt/submeans-ai-agent';
+
+  if (!ghToken) {
+    await sendMessage({
+      botToken: env.telegramBotToken,
+      chatId,
+      text:
+        '🎬 Video rendering uses FFmpeg in GitHub Actions!\n\n' +
+        'Run it anytime from GitHub → Actions → Daily Submeans Video → Run workflow (or wait for the 6:00 PM WAT daily schedule).',
+    });
+    return;
+  }
+
+  const res = await fetch(
+    `https://api.github.com/repos/${ghRepo}/actions/workflows/daily-video.yml/dispatches`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${ghToken}`,
+        'User-Agent': 'submeans-ai-agent',
+      },
+      body: JSON.stringify({
+        ref: 'main',
+        inputs: { service: serviceId || 'auto' },
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`GitHub Actions trigger failed [${res.status}]: ${errText}`);
+  }
+
+  await sendMessage({
+    botToken: env.telegramBotToken,
+    chatId,
+    text: `🎬 Generating 9:16 Submeans video (${serviceId}) in GitHub Actions! It will arrive here in ~1 minute.`,
+  });
 }

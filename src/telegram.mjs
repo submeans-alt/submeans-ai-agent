@@ -15,12 +15,13 @@ async function telegramJson(botToken, method, body) {
   return json.result;
 }
 
-function buildReviewKeyboard(serviceId) {
+function buildReviewKeyboard(serviceId, isVideo = false) {
+  const regenAction = isVideo ? `regen_video:${serviceId}` : `regen:${serviceId}`;
   return {
     inline_keyboard: [
       [
         { text: '✅ Approve & Post', callback_data: `approve:${serviceId}` },
-        { text: '🔄 Regenerate', callback_data: `regen:${serviceId}` },
+        { text: '🔄 Regenerate', callback_data: regenAction },
       ],
       [{ text: '❌ Skip', callback_data: `skip:${serviceId}` }],
     ],
@@ -85,6 +86,59 @@ export async function postPhotoToChannel({
   return telegramJson(botToken, 'sendPhoto', {
     chat_id: channelId,
     photo: photoFileId,
+    caption: (caption || '').slice(0, 1024),
+  });
+}
+
+/**
+ * Sends a generated 9:16 vertical video to the admin chat with inline approval buttons.
+ */
+export async function sendVideoPreviewToAdmin({
+  botToken,
+  adminChatId,
+  videoBuffer,
+  caption,
+  serviceId,
+}) {
+  const replyMarkup = buildReviewKeyboard(serviceId, true);
+  const form = new FormData();
+  form.append('chat_id', String(adminChatId));
+  form.append(
+    'video',
+    new Blob([videoBuffer], { type: 'video/mp4' }),
+    'submeans-reel.mp4'
+  );
+  form.append('width', '1080');
+  form.append('height', '1920');
+  form.append('supports_streaming', 'true');
+  form.append('caption', caption.slice(0, 1024));
+  form.append('reply_markup', JSON.stringify(replyMarkup));
+
+  const res = await fetch(`${TELEGRAM_API}${botToken}/sendVideo`, {
+    method: 'POST',
+    body: form,
+  });
+  const json = await res.json();
+  if (!json.ok) {
+    throw new Error(
+      `Telegram sendVideo failed: ${json.description || JSON.stringify(json)}`
+    );
+  }
+  return json.result;
+}
+
+/**
+ * Posts an approved video advert to the Submeans Telegram Channel using file_id.
+ */
+export async function postVideoToChannel({
+  botToken,
+  channelId,
+  videoFileId,
+  caption,
+}) {
+  return telegramJson(botToken, 'sendVideo', {
+    chat_id: channelId,
+    video: videoFileId,
     caption: (caption || '').slice(0, 1024),
   });
 }
