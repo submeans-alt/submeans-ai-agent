@@ -1,8 +1,13 @@
 import { getEnvConfig } from '../src/config.mjs';
 import { runAdvertGeneration } from '../src/generate.mjs';
 import {
+  crossPostToSocials,
+  getConnectedPlatformsStatus,
+} from '../src/social.mjs';
+import {
   answerCallbackQuery,
   clearInlineKeyboard,
+  getTelegramFileUrl,
   postPhotoToChannel,
   postTextToChannel,
   postVideoToChannel,
@@ -82,26 +87,34 @@ async function handleCallbackQuery(env, cq) {
 
     const photos = cq.message?.photo;
     const video = cq.message?.video;
+    let postType = 'text';
+    let fileId = null;
+    let captionText = cq.message?.caption || cq.message?.text || '';
+
     if (video?.file_id) {
+      postType = 'video';
+      fileId = video.file_id;
       await postVideoToChannel({
         botToken: env.telegramBotToken,
         channelId: env.telegramChannelId,
         videoFileId: video.file_id,
-        caption: cq.message.caption || '',
+        caption: captionText,
       });
     } else if (Array.isArray(photos) && photos.length > 0) {
+      postType = 'photo';
       const largestPhoto = photos[photos.length - 1];
+      fileId = largestPhoto.file_id;
       await postPhotoToChannel({
         botToken: env.telegramBotToken,
         channelId: env.telegramChannelId,
         photoFileId: largestPhoto.file_id,
-        caption: cq.message.caption || '',
+        caption: captionText,
       });
     } else if (cq.message?.text) {
       await postTextToChannel({
         botToken: env.telegramBotToken,
         channelId: env.telegramChannelId,
-        text: cq.message.text,
+        text: captionText,
       });
     }
 
@@ -111,11 +124,42 @@ async function handleCallbackQuery(env, cq) {
       messageId,
     });
 
+    // Cross-post to Phase 3 platforms (Facebook Page & Instagram) if configured
+    let socialSummary = '';
+    const connected = getConnectedPlatformsStatus();
+    if (connected.facebookPage || connected.instagram) {
+      let mediaUrl = null;
+      if (fileId) {
+        mediaUrl = await getTelegramFileUrl({
+          botToken: env.telegramBotToken,
+          fileId,
+        }).catch(() => null);
+      }
+
+      const results = await crossPostToSocials({
+        type: postType,
+        mediaUrl,
+        caption: captionText,
+      });
+
+      const lines = results
+        .filter((r) => r.status !== 'not_configured')
+        .map((r) => {
+          if (r.status === 'posted') return `• ✅ ${r.platform}: Posted`;
+          if (r.status === 'skipped') return `• ⏭️ ${r.platform}: ${r.reason}`;
+          return `• ⚠️ ${r.platform}: ${r.reason}`;
+        });
+
+      if (lines.length > 0) {
+        socialSummary = `\n\nSocial Cross-Posting:\n${lines.join('\n')}`;
+      }
+    }
+
     await sendMessage({
       botToken: env.telegramBotToken,
       chatId,
       replyToMessageId: messageId,
-      text: `✅ Approved & posted to ${env.telegramChannelId}!\n\nYou can forward the preview above directly to your WhatsApp Status in 1 tap.`,
+      text: `✅ Approved & posted to ${env.telegramChannelId}!${socialSummary}\n\nYou can forward the preview above directly to your WhatsApp Status in 1 tap.`,
     });
     return;
   }
@@ -199,6 +243,18 @@ async function handleAdminCommand(env, message) {
   } else if (text.startsWith('/video')) {
     const [, serviceArg = 'auto'] = text.split(/\s+/);
     await triggerVideoWorkflowOrExplain(env, chatId, serviceArg);
+  } else if (text === '/status') {
+    const s = getConnectedPlatformsStatus();
+    await sendMessage({
+      botToken: env.telegramBotToken,
+      chatId,
+      text:
+        '📡 Connected Platforms:\n' +
+        `• Telegram (${env.telegramChannelId}): ${s.telegram ? '✅ Connected' : '❌ Not set'}\n` +
+        `• Facebook Page: ${s.facebookPage ? '✅ Connected' : '⚪ Not configured yet'}\n` +
+        `• Instagram Business: ${s.instagram ? '✅ Connected' : '⚪ Not configured yet'}\n` +
+        '• WhatsApp Status: 📱 1-tap forward from Telegram',
+    });
   } else if (text === '/start' || text === '/help') {
     await sendMessage({
       botToken: env.telegramBotToken,
@@ -208,7 +264,8 @@ async function handleAdminCommand(env, message) {
         'Commands:\n' +
         '• /generate — Create today’s poster advert\n' +
         '• /generate data — Poster for a service (data, airtime, cable, electricity, exam)\n' +
-        '• /video — Create a 9:16 vertical video (Reels / TikTok / Status)',
+        '• /video — Create a 9:16 vertical video (Reels / TikTok / Status)\n' +
+        '• /status — Check connected social platforms',
     });
   }
 }

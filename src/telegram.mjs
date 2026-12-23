@@ -181,3 +181,14 @@ export async function sendMessage({ botToken, chatId, text, replyToMessageId }) 
     ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
   });
 }
+
+/**
+ * Resolves a Telegram file_id to a temporary HTTPS download URL.
+ */
+export async function getTelegramFileUrl({ botToken, fileId }) {
+  const file = await telegramJson(botToken, 'getFile', { file_id: fileId });
+  if (!file?.file_path) {
+    throw new Error('Telegram getFile did not return a file_path.');
+  }
+  return `https://api.telegram.org/file/bot${botToken}/${file.file_path}`;
+}
