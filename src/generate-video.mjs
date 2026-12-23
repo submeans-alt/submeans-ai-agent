@@ -6,7 +6,7 @@ import { getEnvConfig, loadBrand, ROOT_DIR } from './config.mjs';
 import { generateVideoScript } from './gemini.mjs';
 import { selectService } from './generate.mjs';
 import { renderVideoSceneSlide } from './poster.mjs';
-import { sendVideoPreviewToAdmin } from './telegram.mjs';
+import { sendMessage, sendVideoPreviewToAdmin } from './telegram.mjs';
 
 const OUTPUT_DIR = resolve(ROOT_DIR, 'output');
 
@@ -63,9 +63,9 @@ function buildVideoWithFfmpeg({ slidePaths, audioPath, hasAudio, outMp4 }) {
   const offset2 = Number((sceneDur * 2 - fadeDur * 2).toFixed(2));
 
   const filterComplex = [
-    `[0:v]scale=1080:1920,zoompan=z='min(zoom+0.0008,1.08)':d=${framesPerScene}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${fps},setpts=PTS-STARTPTS[v0]`,
-    `[1:v]scale=1080:1920,zoompan=z='min(zoom+0.0008,1.08)':d=${framesPerScene}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${fps},setpts=PTS-STARTPTS[v1]`,
-    `[2:v]scale=1080:1920,zoompan=z='min(zoom+0.0008,1.08)':d=${framesPerScene}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${fps},setpts=PTS-STARTPTS[v2]`,
+    `[0:v]fps=${fps},scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v0]`,
+    `[1:v]fps=${fps},scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v1]`,
+    `[2:v]fps=${fps},scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v2]`,
     `[v0][v1]xfade=transition=fade:duration=${fadeDur}:offset=${offset1}[v01]`,
     `[v01][v2]xfade=transition=fade:duration=${fadeDur}:offset=${offset2},format=yuv420p[vout]`,
   ].join(';');
@@ -171,8 +171,18 @@ if (isMain) {
     ?.split('=')[1];
   const serviceId = argService || process.env.SERVICE_ID || 'auto';
 
-  runVideoGeneration(serviceId).catch((err) => {
+  runVideoGeneration(serviceId).catch(async (err) => {
     console.error('Video generation failed:', err);
+    try {
+      const env = getEnvConfig();
+      await sendMessage({
+        botToken: env.telegramBotToken,
+        chatId: env.telegramAdminChatId,
+        text: `⚠️ Video generation failed: ${err.message}`,
+      });
+    } catch {
+      // ignore notification failure
+    }
     process.exit(1);
   });
 }
