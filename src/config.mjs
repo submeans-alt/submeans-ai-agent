@@ -63,9 +63,9 @@ export function getEnvConfig() {
 
   return {
     geminiApiKey: process.env.GEMINI_API_KEY,
-    geminiTextModel: process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash',
+    geminiTextModel: process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite',
     geminiImageModel:
-      process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image',
+      process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-lite-image',
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
     telegramAdminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID,
     telegramChannelId: process.env.TELEGRAM_CHANNEL_ID,

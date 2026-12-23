@@ -41,6 +41,15 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error('Webhook processing error:', err);
+    const chatId =
+      update.callback_query?.message?.chat?.id || update.message?.chat?.id;
+    if (chatId && String(chatId) === String(env.telegramAdminChatId)) {
+      await sendMessage({
+        botToken: env.telegramBotToken,
+        chatId,
+        text: `⚠️ Error: ${err.message}`,
+      }).catch(() => {});
+    }
   }
 
   // Always return 200 to Telegram so it doesn't retry endlessly
