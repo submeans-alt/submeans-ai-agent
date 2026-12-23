@@ -1,0 +1,98 @@
+import { pathToFileURL } from 'node:url';
+import { getEnvConfig, loadBrand } from './config.mjs';
+import { generateAdvertCopy, generateAdvertImage } from './gemini.mjs';
+import { sendPreviewToAdmin } from './telegram.mjs';
+
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86_400_000);
+}
+
+/**
+ * Picks a service by explicit ID, or rotates daily across brand.services.
+ */
+export function selectService(brand, requestedServiceId) {
+  if (requestedServiceId && requestedServiceId !== 'auto') {
+    const found = brand.services.find((s) => s.id === requestedServiceId);
+    if (!found) {
+      throw new Error(
+        `Unknown service "${requestedServiceId}". Valid IDs: ${brand.services
+          .map((s) => s.id)
+          .join(', ')}`
+      );
+    }
+    return { service: found, dayIndex: getDayOfYear() };
+  }
+
+  const dayIndex = getDayOfYear();
+  const service = brand.services[dayIndex % brand.services.length];
+  return { service, dayIndex };
+}
+
+/**
+ * Generates a complete Submeans advert (copy + poster image) and sends it
+ * to the admin's private Telegram chat for approval.
+ */
+export async function runAdvertGeneration(requestedServiceId) {
+  const env = getEnvConfig();
+  const brand = loadBrand();
+  const { service, dayIndex } = selectService(brand, requestedServiceId);
+
+  console.log(`Generating advert for service: ${service.name} (${service.id})`);
+
+  const copy = await generateAdvertCopy({
+    apiKey: env.geminiApiKey,
+    model: env.geminiTextModel,
+    brand,
+    service,
+    dayIndex,
+  });
+
+  let image = null;
+  try {
+    image = await generateAdvertImage({
+      apiKey: env.geminiApiKey,
+      model: env.geminiImageModel,
+      brand,
+      headline: copy.headline,
+      subtext: copy.subtext,
+      subjectGender: copy.subjectGender,
+      aspectRatio: '1:1',
+    });
+  } catch (err) {
+    console.warn(
+      `Image generation failed, falling back to text-only preview: ${err.message}`
+    );
+  }
+
+  const result = await sendPreviewToAdmin({
+    botToken: env.telegramBotToken,
+    adminChatId: env.telegramAdminChatId,
+    photoBuffer: image?.buffer || null,
+    mimeType: image?.mimeType || null,
+    caption: copy.caption,
+    serviceId: service.id,
+  });
+
+  console.log(
+    `Preview sent to admin chat ${env.telegramAdminChatId} (message_id: ${result.message_id})`
+  );
+  return { service, copy, hasImage: Boolean(image), messageId: result.message_id };
+}
+
+// CLI execution
+const isMain =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
+  const argService = process.argv
+    .find((a) => a.startsWith('--service='))
+    ?.split('=')[1];
+  const serviceId = argService || process.env.SERVICE_ID || 'auto';
+
+  runAdvertGeneration(serviceId).catch((err) => {
+    console.error('Generation failed:', err);
+    process.exit(1);
+  });
+}

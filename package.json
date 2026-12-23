@@ -1,0 +1,13 @@
+{
+  "name": "submeans-ai-agent",
+  "version": "1.0.0",
+  "description": "Automated AI marketing assistant for Submeans with Telegram review-before-posting workflow",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "generate": "node src/generate.mjs",
+    "set-webhook": "node src/set-webhook.mjs"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/telegram-webhook.mjs": {
+      "maxDuration": 60
+    }
+  }
+}

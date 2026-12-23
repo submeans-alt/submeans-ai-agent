@@ -1,0 +1,41 @@
+name: Daily Submeans Advert
+
+on:
+  schedule:
+    # Runs daily at 8:00 AM WAT (07:00 UTC)
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service to advertise'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - data
+          - airtime
+          - cable
+          - electricity
+          - exam
+
+jobs:
+  generate-advert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate and send Telegram preview
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          SERVICE_ID: ${{ inputs.service || 'auto' }}
+        run: node src/generate.mjs

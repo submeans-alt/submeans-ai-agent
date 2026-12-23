@@ -1,0 +1,72 @@
+{
+  "brandName": "Submeans",
+  "fullName": "Submeans Digital Services",
+  "website": "https://www.submeans.com",
+  "tagline": "Fast, Reliable Digital Refills",
+  "colors": {
+    "primaryBlue": "#0284c7",
+    "skyBlue": "#0ea5e9",
+    "lightCyan": "#38bdf8",
+    "deepSapphire": "#071936",
+    "white": "#ffffff",
+    "darkText": "#0f172a"
+  },
+  "services": [
+    {
+      "id": "data",
+      "name": "Cheap Data Bundles",
+      "providers": ["MTN", "Airtel", "Glo", "9mobile"],
+      "keyBenefit": "Instant automated delivery at unbeatable rates (SME, Gifting & Corporate)"
+    },
+    {
+      "id": "airtime",
+      "name": "Airtime Top-Up",
+      "providers": ["MTN", "Airtel", "Glo", "9mobile"],
+      "keyBenefit": "Fast airtime recharge anytime, 24/7 with zero delay"
+    },
+    {
+      "id": "cable",
+      "name": "Cable TV Subscription",
+      "providers": ["DStv", "GOtv", "StarTimes"],
+      "keyBenefit": "Renew your favorite TV bouquet instantly without stress"
+    },
+    {
+      "id": "electricity",
+      "name": "Electricity Bill Payment",
+      "providers": ["IKEDC", "EKEDC", "IBEDC", "AEDC", "PHED", "KEDCO", "EEDC", "JED"],
+      "keyBenefit": "Instant prepaid meter token & postpaid bill payment"
+    },
+    {
+      "id": "exam",
+      "name": "Exam PINs",
+      "providers": ["WAEC", "NECO", "NABTEB"],
+      "keyBenefit": "Instant exam result checker PIN delivery"
+    }
+  ],
+  "audience": {
+    "region": "Nigeria",
+    "segments": [
+      "Students and young professionals who need affordable daily data",
+      "Families paying Cable TV and electricity bills quickly from their phone",
+      "VTU resellers and small business owners using Submeans to save and earn"
+    ]
+  },
+  "toneOfVoice": [
+    "Friendly, trustworthy, energetic, and clear",
+    "Simple Nigerian English (avoid stiff corporate jargon)",
+    "Short punchy lines with clean emoji use (2-4 emojis max per post)",
+    "Always include a clear Call To Action (CTA) pointing to submeans.com"
+  ],
+  "brandGuidelines": {
+    "alwaysInclude": [
+      "Submeans name",
+      "Clear value proposition (instant, cheap, reliable, 24/7)",
+      "Call to action to visit www.submeans.com or open the Submeans app"
+    ],
+    "avoid": [
+      "Fake discounts or unverified price claims",
+      "Cluttered all-caps spam text",
+      "Low-contrast text or dark muddy backgrounds that hide the Submeans blue brand"
+    ]
+  }
+}
