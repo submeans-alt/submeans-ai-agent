@@ -75,6 +75,7 @@ export async function runAdvertGeneration(requestedServiceId) {
       service,
       headline: copy.headline,
       subtext: copy.subtext,
+      dayIndex,
     });
   }
 

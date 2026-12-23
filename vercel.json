@@ -2,7 +2,7 @@
   "functions": {
     "api/telegram-webhook.mjs": {
       "maxDuration": 60,
-      "includeFiles": "assets/fonts/**"
+      "includeFiles": "assets/**"
     }
   }
 }

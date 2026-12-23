@@ -134,6 +134,7 @@ export async function runVideoGeneration(requestedServiceId) {
       badge: scene.badge,
       headline: scene.headline,
       subtext: scene.subtext,
+      dayIndex,
     });
     const slidePath = resolve(OUTPUT_DIR, `scene-${idx + 1}.png`);
     writeFileSync(slidePath, png);
