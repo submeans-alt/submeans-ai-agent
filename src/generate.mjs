@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { getEnvConfig, loadBrand } from './config.mjs';
 import { generateAdvertCopy, generateAdvertImage } from './gemini.mjs';
+import { renderBrandedPoster } from './poster.mjs';
 import { sendPreviewToAdmin } from './telegram.mjs';
 
 function getDayOfYear() {
@@ -50,20 +51,31 @@ export async function runAdvertGeneration(requestedServiceId) {
   });
 
   let image = null;
-  try {
-    image = await generateAdvertImage({
-      apiKey: env.geminiApiKey,
-      model: env.geminiImageModel,
+  if (process.env.GEMINI_ENABLE_IMAGE === 'true') {
+    try {
+      image = await generateAdvertImage({
+        apiKey: env.geminiApiKey,
+        model: env.geminiImageModel,
+        brand,
+        headline: copy.headline,
+        subtext: copy.subtext,
+        subjectGender: copy.subjectGender,
+        aspectRatio: '1:1',
+      });
+    } catch (err) {
+      console.warn(
+        `Gemini image generation failed, falling back to branded poster: ${err.message}`
+      );
+    }
+  }
+
+  if (!image) {
+    image = renderBrandedPoster({
       brand,
+      service,
       headline: copy.headline,
       subtext: copy.subtext,
-      subjectGender: copy.subjectGender,
-      aspectRatio: '1:1',
     });
-  } catch (err) {
-    console.warn(
-      `Image generation failed, falling back to text-only preview: ${err.message}`
-    );
   }
 
   const result = await sendPreviewToAdmin({

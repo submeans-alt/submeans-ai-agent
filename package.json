@@ -9,5 +9,8 @@
   "scripts": {
     "generate": "node src/generate.mjs",
     "set-webhook": "node src/set-webhook.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }

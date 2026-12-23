@@ -31,6 +31,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install dependencies
+        run: npm install --omit=dev
+
       - name: Generate and send Telegram preview
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
