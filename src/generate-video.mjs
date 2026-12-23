@@ -99,7 +99,7 @@ function buildVideoWithFfmpeg({ slidePaths, audioPath, hasAudio, outMp4 }) {
     '-c:v',
     'libx264',
     '-preset',
-    'medium',
+    'veryfast',
     '-crf',
     '23',
     '-movflags',
