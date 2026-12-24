@@ -1,4 +1,5 @@
-import { getEnvConfig } from '../src/config.mjs';
+import { formatAnalyticsReport, recordEvent } from '../src/analytics.mjs';
+import { getEnvConfig, loadBrand } from '../src/config.mjs';
 import { runAdvertGeneration } from '../src/generate.mjs';
 import {
   crossPostToSocials,
@@ -155,6 +156,12 @@ async function handleCallbackQuery(env, cq) {
       }
     }
 
+    await recordEvent({
+      serviceId,
+      format: postType === 'video' ? 'video' : 'poster',
+      action: 'approved',
+    });
+
     await sendMessage({
       botToken: env.telegramBotToken,
       chatId,
@@ -175,6 +182,12 @@ async function handleCallbackQuery(env, cq) {
       botToken: env.telegramBotToken,
       chatId,
       messageId,
+    });
+
+    await recordEvent({
+      serviceId,
+      format: 'poster',
+      action: 'regenerated',
     });
 
     await sendMessage({
@@ -201,6 +214,12 @@ async function handleCallbackQuery(env, cq) {
       messageId,
     });
 
+    await recordEvent({
+      serviceId,
+      format: 'video',
+      action: 'regenerated',
+    });
+
     await triggerVideoWorkflowOrExplain(env, chatId, serviceId);
     return;
   }
@@ -216,6 +235,12 @@ async function handleCallbackQuery(env, cq) {
       botToken: env.telegramBotToken,
       chatId,
       messageId,
+    });
+
+    await recordEvent({
+      serviceId,
+      format: cq.message?.video ? 'video' : 'poster',
+      action: 'skipped',
     });
 
     await sendMessage({
@@ -243,6 +268,14 @@ async function handleAdminCommand(env, message) {
   } else if (text.startsWith('/video')) {
     const [, serviceArg = 'auto'] = text.split(/\s+/);
     await triggerVideoWorkflowOrExplain(env, chatId, serviceArg);
+  } else if (text === '/stats') {
+    const brand = loadBrand();
+    const report = await formatAnalyticsReport(brand);
+    await sendMessage({
+      botToken: env.telegramBotToken,
+      chatId,
+      text: report,
+    });
   } else if (text === '/status') {
     const s = getConnectedPlatformsStatus();
     await sendMessage({
@@ -265,6 +298,7 @@ async function handleAdminCommand(env, message) {
         '• /generate — Create today’s poster advert\n' +
         '• /generate data — Poster for a service (data, airtime, cable, electricity, exam)\n' +
         '• /video — Create a 9:16 vertical video (Reels / TikTok / Status)\n' +
+        '• /stats — View marketing analytics & top service\n' +
         '• /status — Check connected social platforms',
     });
   }

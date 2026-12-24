@@ -2,9 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { recordEvent, selectSmartService } from './analytics.mjs';
 import { getEnvConfig, loadBrand, ROOT_DIR } from './config.mjs';
 import { generateVideoScript } from './gemini.mjs';
-import { selectService } from './generate.mjs';
+import { getDayOfYear } from './generate.mjs';
 import { renderVideoSceneSlide } from './poster.mjs';
 import { sendMessage, sendVideoPreviewToAdmin } from './telegram.mjs';
 
@@ -114,7 +115,12 @@ function buildVideoWithFfmpeg({ slidePaths, audioPath, hasAudio, outMp4 }) {
 export async function runVideoGeneration(requestedServiceId) {
   const env = getEnvConfig();
   const brand = loadBrand();
-  const { service, dayIndex } = selectService(brand, requestedServiceId);
+  const dayIndex = getDayOfYear();
+  const service = await selectSmartService(
+    brand,
+    requestedServiceId,
+    dayIndex
+  );
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
   console.log(`Generating 9:16 video for service: ${service.name} (${service.id})`);
@@ -154,6 +160,12 @@ export async function runVideoGeneration(requestedServiceId) {
     videoBuffer,
     caption: script.caption,
     serviceId: service.id,
+  });
+
+  await recordEvent({
+    serviceId: service.id,
+    format: 'video',
+    action: 'generated',
   });
 
   console.log(

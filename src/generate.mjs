@@ -1,10 +1,11 @@
 import { pathToFileURL } from 'node:url';
+import { recordEvent, selectSmartService } from './analytics.mjs';
 import { getEnvConfig, loadBrand } from './config.mjs';
 import { generateAdvertCopy, generateAdvertImage } from './gemini.mjs';
 import { renderBrandedPoster } from './poster.mjs';
 import { sendPreviewToAdmin } from './telegram.mjs';
 
-function getDayOfYear() {
+export function getDayOfYear() {
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
   return Math.floor((now - start) / 86_400_000);
@@ -38,7 +39,12 @@ export function selectService(brand, requestedServiceId) {
 export async function runAdvertGeneration(requestedServiceId) {
   const env = getEnvConfig();
   const brand = loadBrand();
-  const { service, dayIndex } = selectService(brand, requestedServiceId);
+  const dayIndex = getDayOfYear();
+  const service = await selectSmartService(
+    brand,
+    requestedServiceId,
+    dayIndex
+  );
 
   console.log(`Generating advert for service: ${service.name} (${service.id})`);
 
@@ -86,6 +92,12 @@ export async function runAdvertGeneration(requestedServiceId) {
     mimeType: image?.mimeType || null,
     caption: copy.caption,
     serviceId: service.id,
+  });
+
+  await recordEvent({
+    serviceId: service.id,
+    format: 'poster',
+    action: 'generated',
   });
 
   console.log(
