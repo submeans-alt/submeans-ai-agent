@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-24T06:57:54.886Z",
+  "updatedAt": "2026-12-24T06:58:00.822Z",
   "totals": {
     "generated": 1,
-    "approved": 0,
+    "approved": 1,
     "regenerated": 0,
     "skipped": 0,
     "posters": 1,
@@ -11,12 +11,18 @@
   "services": {
     "electricity": {
       "generated": 1,
-      "approved": 0,
+      "approved": 1,
       "regenerated": 0,
       "skipped": 0
     }
   },
   "recent": [
+    {
+      "at": "2026-12-24T06:58:00.822Z",
+      "serviceId": "electricity",
+      "format": "poster",
+      "action": "approved"
+    },
     {
       "at": "2026-12-24T06:57:54.886Z",
       "serviceId": "electricity",
