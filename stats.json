@@ -1,0 +1,27 @@
+{
+  "updatedAt": "2026-12-24T06:57:54.886Z",
+  "totals": {
+    "generated": 1,
+    "approved": 0,
+    "regenerated": 0,
+    "skipped": 0,
+    "posters": 1,
+    "videos": 0
+  },
+  "services": {
+    "electricity": {
+      "generated": 1,
+      "approved": 0,
+      "regenerated": 0,
+      "skipped": 0
+    }
+  },
+  "recent": [
+    {
+      "at": "2026-12-24T06:57:54.886Z",
+      "serviceId": "electricity",
+      "format": "poster",
+      "action": "generated"
+    }
+  ]
+}
