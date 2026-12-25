@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-24T21:44:37.898Z",
+  "updatedAt": "2026-12-25T14:32:13.393Z",
   "totals": {
-    "generated": 4,
+    "generated": 5,
     "approved": 2,
     "regenerated": 0,
     "skipped": 0,
-    "posters": 3,
+    "posters": 4,
     "videos": 1
   },
   "services": {
@@ -14,9 +14,21 @@
       "approved": 2,
       "regenerated": 0,
       "skipped": 0
+    },
+    "exam": {
+      "generated": 1,
+      "approved": 0,
+      "regenerated": 0,
+      "skipped": 0
     }
   },
   "recent": [
+    {
+      "at": "2026-12-25T14:32:13.393Z",
+      "serviceId": "exam",
+      "format": "poster",
+      "action": "generated"
+    },
     {
       "at": "2026-12-24T21:44:37.898Z",
       "serviceId": "electricity",
