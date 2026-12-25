@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T20:16:45.315Z",
+  "updatedAt": "2026-12-25T20:17:04.069Z",
   "totals": {
     "generated": 7,
-    "approved": 3,
+    "approved": 4,
     "regenerated": 0,
     "skipped": 0,
     "posters": 6,
@@ -17,12 +17,18 @@
     },
     "exam": {
       "generated": 3,
-      "approved": 1,
+      "approved": 2,
       "regenerated": 0,
       "skipped": 0
     }
   },
   "recent": [
+    {
+      "at": "2026-12-25T20:17:04.069Z",
+      "serviceId": "exam",
+      "format": "poster",
+      "action": "approved"
+    },
     {
       "at": "2026-12-25T20:16:45.315Z",
       "serviceId": "exam",
