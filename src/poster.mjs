@@ -7,6 +7,8 @@ const FONT_REGULAR = resolve(ROOT_DIR, 'assets', 'fonts', 'Roboto-Regular.ttf');
 const FONT_BOLD = resolve(ROOT_DIR, 'assets', 'fonts', 'Roboto-Bold.ttf');
 const MODELS_DIR = resolve(ROOT_DIR, 'assets', 'models');
 
+const ACCENT_PALETTE = ['#38bdf8', '#7dd3fc', '#f59e0b', '#34d399', '#fbbf24'];
+
 function loadModelDataUri(index = 0) {
   if (!existsSync(MODELS_DIR)) return null;
   const files = readdirSync(MODELS_DIR)
@@ -32,7 +34,7 @@ function escapeXml(str) {
 /**
  * Simple word-wrapper for SVG <text> lines.
  */
-function wrapLines(text, maxCharsPerLine, maxLines = 3) {
+function wrapLines(text, maxCharsPerLine, maxLines = 2) {
   const words = String(text || '').trim().split(/\s+/);
   const lines = [];
   let current = '';
@@ -54,8 +56,92 @@ function wrapLines(text, maxCharsPerLine, maxLines = 3) {
 }
 
 /**
+ * Renders the 4 Nigerian telecom network pills (MTN, Airtel, Glo, 9mobile)
+ * with circular brand badges inside frosted pills.
+ */
+function renderNetworkLogoPillsSvg(centerX, y) {
+  const nets = [
+    {
+      name: 'MTN',
+      w: 178,
+      bg: '#facc15',
+      badge: (cx, cy) =>
+        `<circle cx="${cx}" cy="${cy}" r="20" fill="#facc15"/>` +
+        `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#0f172a">MTN</text>`,
+    },
+    {
+      name: 'Airtel',
+      w: 190,
+      bg: '#e11d48',
+      badge: (cx, cy) =>
+        `<circle cx="${cx}" cy="${cy}" r="20" fill="#e11d48"/>` +
+        `<path d="M ${cx - 6} ${cy + 7} C ${cx - 10} ${cy - 4}, ${cx + 2} ${cy - 12}, ${cx + 8} ${cy - 4} C ${cx + 12} ${cy + 2}, ${cx + 2} ${cy + 10}, ${cx - 2} ${cy + 4} C ${cx - 4} ${cy + 1}, ${cx + 2} ${cy - 3}, ${cx + 5} ${cy}" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>`,
+    },
+    {
+      name: 'Glo',
+      w: 165,
+      bg: '#16a34a',
+      badge: (cx, cy) =>
+        `<circle cx="${cx}" cy="${cy}" r="20" fill="#16a34a"/>` +
+        `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-family="Roboto" font-size="15" font-weight="700" fill="#ffffff">glo</text>`,
+    },
+    {
+      name: '9mobile',
+      w: 225,
+      bg: '#065f46',
+      badge: (cx, cy) =>
+        `<circle cx="${cx}" cy="${cy}" r="20" fill="#065f46"/>` +
+        `<text x="${cx}" y="${cy + 8}" text-anchor="middle" font-family="Roboto" font-size="24" font-weight="700" fill="#d9f99d">9</text>`,
+    },
+  ];
+
+  const gap = 18;
+  const totalW = nets.reduce((s, n) => s + n.w, 0) + gap * (nets.length - 1);
+  let x = centerX - totalW / 2;
+
+  return nets
+    .map((n) => {
+      const cx = x + 29;
+      const cy = y + 29;
+      const svg = `
+        <rect x="${x}" y="${y}" width="${n.w}" height="58" rx="29" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+        ${n.badge(cx, cy)}
+        <text x="${x + 60}" y="${y + 38}" font-family="Roboto" font-size="25" font-weight="700" fill="#ffffff">${n.name}</text>`;
+      x += n.w + gap;
+      return svg;
+    })
+    .join('\n');
+}
+
+/**
+ * Renders generic frosted provider pills for Cable TV, Electricity, and Exam PINs.
+ */
+function renderProviderPillsSvg(providers, centerX, y) {
+  const list = (providers || []).slice(0, 4);
+  if (list.length === 0) return '';
+
+  const gap = 16;
+  const widths = list.map((p) => Math.max(128, p.length * 15 + 48));
+  const totalW = widths.reduce((s, w) => s + w, 0) + gap * (list.length - 1);
+  let x = centerX - totalW / 2;
+
+  return list
+    .map((p, i) => {
+      const w = widths[i];
+      const svg = `
+        <rect x="${x}" y="${y}" width="${w}" height="46" rx="23" fill="rgba(7,25,54,0.65)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="2"/>
+        <text x="${x + w / 2}" y="${y + 31}" text-anchor="middle" font-family="Roboto" font-size="22" font-weight="700" fill="#ffffff">${escapeXml(
+        p
+      )}</text>`;
+      x += w + gap;
+      return svg;
+    })
+    .join('\n');
+}
+
+/**
  * Renders a 1080x1080 Submeans branded advert poster PNG using SVG + Resvg.
- * Includes a Submeans brand-ambassador portrait when available in assets/models/.
+ * Features centered layout, rotating modest female outfits, and branded network pills.
  * Returns { buffer, mimeType }.
  */
 export function renderBrandedPoster({
@@ -67,80 +153,56 @@ export function renderBrandedPoster({
 }) {
   const { primaryBlue, skyBlue, lightCyan, deepSapphire } = brand.colors;
   const portraitUri = loadModelDataUri(dayIndex);
-  const hasPortrait = Boolean(portraitUri);
+  const accentColor = ACCENT_PALETTE[Math.abs(dayIndex) % ACCENT_PALETTE.length];
+  const isTelecom = service.id === 'data' || service.id === 'airtime';
 
-  const headlineLines = wrapLines(headline, hasPortrait ? 13 : 18, 3);
-  const subtextLines = wrapLines(subtext, hasPortrait ? 24 : 34, 3);
-  const providers = (service.providers || []).slice(0, hasPortrait ? 4 : 5);
+  const headlineLines = wrapLines(headline, 18, 2);
+  const line1 = headlineLines[0] || service.name;
+  const line2 = headlineLines[1] || '';
 
-  const headlineStartY = 300;
-  const headlineLineHeight = hasPortrait ? 72 : 84;
-  const headlineFontSize = hasPortrait ? 58 : 70;
-  const headlineSvg = headlineLines
-    .map(
-      (line, i) =>
-        `<text x="86" y="${headlineStartY + i * headlineLineHeight}" font-family="Roboto" font-size="${headlineFontSize}" font-weight="700" fill="#ffffff" letter-spacing="-1">${escapeXml(
-          line
-        )}</text>`
-    )
-    .join('\n');
+  const headlineSvg = line2
+    ? `<text x="540" y="168" text-anchor="middle" font-family="Roboto" font-size="68" font-weight="700" fill="#ffffff" letter-spacing="-1">${escapeXml(
+        line1
+      )}</text>
+       <text x="540" y="242" text-anchor="middle" font-family="Roboto" font-size="68" font-weight="700" fill="${accentColor}" letter-spacing="-1">${escapeXml(
+        line2
+      )}</text>`
+    : `<text x="540" y="198" text-anchor="middle" font-family="Roboto" font-size="68" font-weight="700" fill="#ffffff" letter-spacing="-1">${escapeXml(
+        line1
+      )}</text>`;
 
-  const subtextStartY =
-    headlineStartY + headlineLines.length * headlineLineHeight + 30;
-  const subtextSvg = subtextLines
-    .map(
-      (line, i) =>
-        `<text x="86" y="${subtextStartY + i * 44}" font-family="Roboto" font-size="${
-          hasPortrait ? 30 : 34
-        }" font-weight="400" fill="#bae6fd">${escapeXml(line)}</text>`
-    )
-    .join('\n');
+  const pillsSvg = isTelecom
+    ? renderNetworkLogoPillsSvg(540, 852)
+    : renderProviderPillsSvg(service.providers, 540, 274);
 
-  // Provider pills
-  let pillX = 86;
-  const pillY = 740;
-  const providerPillsSvg = providers
-    .map((p) => {
-      const label = escapeXml(p);
-      const pillW = Math.max(96, p.length * 16 + 42);
-      const svg = `
-        <rect x="${pillX}" y="${pillY}" width="${pillW}" height="48" rx="24" fill="rgba(14,165,233,0.18)" stroke="${lightCyan}" stroke-opacity="0.45" stroke-width="2"/>
-        <text x="${pillX + pillW / 2}" y="${pillY + 32}" text-anchor="middle" font-family="Roboto" font-size="22" font-weight="700" fill="#ffffff">${label}</text>`;
-      pillX += pillW + 14;
-      return svg;
-    })
-    .join('\n');
+  const portraitY = isTelecom ? 290 : 330;
+  const portraitSize = 680;
+  const portraitX = (1080 - portraitSize) / 2;
 
-  const portraitSvg = hasPortrait
+  const portraitSvg = portraitUri
     ? `
-  <!-- Brand Ambassador Portrait -->
   <defs>
-    <clipPath id="portraitClip">
-      <rect x="615" y="215" width="380" height="585" rx="34"/>
-    </clipPath>
-    <linearGradient id="portraitFade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="65%" stop-color="${deepSapphire}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="${deepSapphire}" stop-opacity="0.72"/>
-    </linearGradient>
+    <radialGradient id="edgeFade" cx="50%" cy="48%" r="50%">
+      <stop offset="58%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="88%" stop-color="#ffffff" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="portraitMask">
+      <rect x="${portraitX}" y="${portraitY}" width="${portraitSize}" height="${portraitSize}" fill="url(#edgeFade)"/>
+    </mask>
   </defs>
-  <rect x="611" y="211" width="388" height="593" rx="36" fill="none" stroke="${lightCyan}" stroke-opacity="0.45" stroke-width="3"/>
-  <image href="${portraitUri}" x="550" y="215" width="510" height="585" preserveAspectRatio="xMidYMin slice" clip-path="url(#portraitClip)"/>
-  <rect x="615" y="215" width="380" height="585" rx="34" fill="url(#portraitFade)"/>`
+  <image href="${portraitUri}" x="${portraitX}" y="${portraitY}" width="${portraitSize}" height="${portraitSize}" preserveAspectRatio="xMidYMin slice" mask="url(#portraitMask)"/>`
     : '';
 
   const svg = `<svg width="1080" height="1080" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${deepSapphire}"/>
-      <stop offset="55%" stop-color="#0b2956"/>
-      <stop offset="100%" stop-color="${primaryBlue}"/>
+      <stop offset="55%" stop-color="#0a2652"/>
+      <stop offset="100%" stop-color="${deepSapphire}"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="85%" cy="15%" r="55%">
-      <stop offset="0%" stop-color="${lightCyan}" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="${deepSapphire}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow2" cx="15%" cy="85%" r="50%">
-      <stop offset="0%" stop-color="${skyBlue}" stop-opacity="0.28"/>
+    <radialGradient id="glowTop" cx="50%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="${lightCyan}" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="${deepSapphire}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="ctaGrad" x1="0" y1="0" x2="1" y2="0">
@@ -149,43 +211,26 @@ export function renderBrandedPoster({
     </linearGradient>
   </defs>
 
-  <!-- Background -->
   <rect width="1080" height="1080" fill="url(#bgGrad)"/>
-  <rect width="1080" height="1080" fill="url(#glow1)"/>
-  <rect width="1080" height="1080" fill="url(#glow2)"/>
+  <rect width="1080" height="1080" fill="url(#glowTop)"/>
+  <rect x="24" y="24" width="1032" height="1032" rx="36" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
 
-  <!-- Subtle decorative circles -->
-  <circle cx="940" cy="140" r="220" fill="none" stroke="${lightCyan}" stroke-opacity="0.14" stroke-width="2"/>
-  <circle cx="940" cy="140" r="140" fill="none" stroke="${lightCyan}" stroke-opacity="0.2" stroke-width="2"/>
-
-  <!-- Glass Card Frame -->
-  <rect x="48" y="48" width="984" height="984" rx="40" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
-
-  <!-- Top Brand Header -->
-  <rect x="90" y="100" width="210" height="54" rx="27" fill="${primaryBlue}"/>
-  <text x="195" y="136" text-anchor="middle" font-family="Roboto" font-size="26" font-weight="800" fill="#ffffff" letter-spacing="3">SUBMEANS</text>
-
-  <rect x="320" y="100" width="320" height="54" rx="27" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-  <text x="480" y="135" text-anchor="middle" font-family="Roboto" font-size="21" font-weight="600" fill="${lightCyan}">${escapeXml(
-    service.name.toUpperCase()
-  )}</text>
-
-  <!-- Accent Bar -->
-  <rect x="86" y="210" width="96" height="8" rx="4" fill="${lightCyan}"/>
-
-  <!-- Headline, Subtext & Portrait -->
+  <!-- Portrait -->
   ${portraitSvg}
+
+  <!-- Top Brand Pill -->
+  <rect x="290" y="46" width="500" height="46" rx="23" fill="rgba(7,25,54,0.72)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="540" y="77" text-anchor="middle" font-family="Roboto" font-size="22" font-weight="700" fill="#ffffff" letter-spacing="1.5">SUBMEANS DIGITAL SERVICES</text>
+
+  <!-- Centered Headline -->
   ${headlineSvg}
-  ${subtextSvg}
 
-  <!-- Providers Label & Pills -->
-  <text x="86" y="712" font-family="Roboto" font-size="19" font-weight="700" fill="#7dd3fc" letter-spacing="1.5">SUPPORTED NETWORKS &amp; BILLERS</text>
-  ${providerPillsSvg}
+  <!-- Pills (Network Badges or Billers) -->
+  ${pillsSvg}
 
-  <!-- Bottom CTA Bar -->
-  <rect x="90" y="860" width="900" height="110" rx="28" fill="url(#ctaGrad)"/>
-  <text x="135" y="925" font-family="Roboto" font-size="34" font-weight="800" fill="#ffffff">Visit www.submeans.com</text>
-  <text x="945" y="923" text-anchor="end" font-family="Roboto" font-size="22" font-weight="600" fill="#e0f2fe">Fast • Reliable • 24/7</text>
+  <!-- Bottom CTA Pill -->
+  <rect x="140" y="946" width="800" height="76" rx="38" fill="url(#ctaGrad)" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="540" y="995" text-anchor="middle" font-family="Roboto" font-size="34" font-weight="700" fill="#ffffff">Buy at www.submeans.com</text>
 </svg>`;
 
   const resvg = new Resvg(svg, {
@@ -221,125 +266,92 @@ export function renderVideoSceneSlide({
 }) {
   const { primaryBlue, skyBlue, lightCyan, deepSapphire } = brand.colors;
   const portraitUri = loadModelDataUri(dayIndex + sceneIndex);
-  const hasPortrait = Boolean(portraitUri);
+  const accent = ACCENT_PALETTE[(Math.abs(dayIndex) + sceneIndex) % ACCENT_PALETTE.length];
+  const isTelecom = service.id === 'data' || service.id === 'airtime';
 
-  const headlineLines = wrapLines(headline, 15, 3);
-  const subtextLines = wrapLines(subtext, 28, 3);
-  const providers = (service.providers || []).slice(0, 4);
+  const headlineLines = wrapLines(headline, 16, 2);
+  const subtextLines = wrapLines(subtext, 30, 2);
 
-  const accentColors = [skyBlue, lightCyan, '#22d3ee'];
-  const accent = accentColors[sceneIndex % accentColors.length];
-
-  const headlineStartY = hasPortrait ? 1050 : 660;
-  const headlineLineHeight = 96;
+  const headlineStartY = 390;
+  const headlineLineHeight = 94;
   const headlineSvg = headlineLines
     .map(
       (line, i) =>
-        `<text x="540" y="${headlineStartY + i * headlineLineHeight}" text-anchor="middle" font-family="Roboto" font-size="78" font-weight="700" fill="#ffffff">${escapeXml(
-          line
-        )}</text>`
+        `<text x="540" y="${headlineStartY + i * headlineLineHeight}" text-anchor="middle" font-family="Roboto" font-size="76" font-weight="700" fill="${
+          i === 1 ? accent : '#ffffff'
+        }">${escapeXml(line)}</text>`
     )
     .join('\n');
 
   const subtextStartY =
-    headlineStartY + headlineLines.length * headlineLineHeight + 36;
+    headlineStartY + headlineLines.length * headlineLineHeight + 20;
   const subtextSvg = subtextLines
     .map(
       (line, i) =>
-        `<text x="540" y="${subtextStartY + i * 52}" text-anchor="middle" font-family="Roboto" font-size="38" font-weight="400" fill="#bae6fd">${escapeXml(
+        `<text x="540" y="${subtextStartY + i * 48}" text-anchor="middle" font-family="Roboto" font-size="34" font-weight="400" fill="#bae6fd">${escapeXml(
           line
         )}</text>`
     )
     .join('\n');
 
-  // Show provider pills on scene 2 (index 1)
-  let extraSvg = '';
-  if (sceneIndex === 1 && providers.length > 0) {
-    const totalW = providers.reduce(
-      (sum, p) => sum + Math.max(150, p.length * 22 + 56) + 18,
-      -18
-    );
-    let px = Math.max(70, (1080 - totalW) / 2);
-    extraSvg = providers
-      .map((p) => {
-        const w = Math.max(150, p.length * 22 + 56);
-        const s = `
-          <rect x="${px}" y="1480" width="${w}" height="62" rx="31" fill="rgba(14,165,233,0.22)" stroke="${lightCyan}" stroke-width="2"/>
-          <text x="${px + w / 2}" y="1520" text-anchor="middle" font-family="Roboto" font-size="28" font-weight="700" fill="#ffffff">${escapeXml(
-          p
-        )}</text>`;
-        px += w + 18;
-        return s;
-      })
-      .join('\n');
-  }
+  const pillsSvg = isTelecom
+    ? renderNetworkLogoPillsSvg(540, 1520)
+    : renderProviderPillsSvg(service.providers, 540, 1520);
 
-  // Highlighted CTA button on scene 3 (index 2)
-  if (sceneIndex === 2) {
-    extraSvg = `
-      <rect x="140" y="1460" width="800" height="112" rx="56" fill="${primaryBlue}" stroke="${lightCyan}" stroke-width="3"/>
-      <text x="540" y="1530" text-anchor="middle" font-family="Roboto" font-size="40" font-weight="700" fill="#ffffff">www.submeans.com</text>`;
-  }
-
-  const badgeY = hasPortrait ? 910 : 500;
-  const portraitVideoSvg = hasPortrait
+  const portraitVideoSvg = portraitUri
     ? `
   <defs>
-    <clipPath id="vPortraitClip">
-      <rect x="240" y="270" width="600" height="580" rx="44"/>
-    </clipPath>
-    <linearGradient id="vPortraitFade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="68%" stop-color="${deepSapphire}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="${deepSapphire}" stop-opacity="0.78"/>
-    </linearGradient>
+    <radialGradient id="vEdgeFade" cx="50%" cy="48%" r="50%">
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="88%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="vPortraitMask">
+      <rect x="130" y="640" width="820" height="820" fill="url(#vEdgeFade)"/>
+    </mask>
   </defs>
-  <rect x="236" y="266" width="608" height="588" rx="46" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="3"/>
-  <image href="${portraitUri}" x="240" y="270" width="600" height="580" preserveAspectRatio="xMidYMin slice" clip-path="url(#vPortraitClip)"/>
-  <rect x="240" y="270" width="600" height="580" rx="44" fill="url(#vPortraitFade)"/>`
+  <image href="${portraitUri}" x="130" y="640" width="820" height="820" preserveAspectRatio="xMidYMin slice" mask="url(#vPortraitMask)"/>`
     : '';
 
   const svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="vbg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${deepSapphire}"/>
-      <stop offset="60%" stop-color="#0b2956"/>
-      <stop offset="100%" stop-color="${primaryBlue}"/>
+      <stop offset="55%" stop-color="#0a2652"/>
+      <stop offset="100%" stop-color="${deepSapphire}"/>
     </linearGradient>
-    <radialGradient id="vglow" cx="50%" cy="42%" r="55%">
-      <stop offset="0%" stop-color="${accent}" stop-opacity="0.35"/>
+    <radialGradient id="vglow" cx="50%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="${accent}" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="${deepSapphire}" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="vCtaGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${skyBlue}"/>
+      <stop offset="100%" stop-color="${primaryBlue}"/>
+    </linearGradient>
   </defs>
 
   <rect width="1080" height="1920" fill="url(#vbg)"/>
   <rect width="1080" height="1920" fill="url(#vglow)"/>
 
-  <!-- Decorative rings -->
-  <circle cx="540" cy="860" r="420" fill="none" stroke="${lightCyan}" stroke-opacity="0.1" stroke-width="3"/>
-  <circle cx="540" cy="860" r="560" fill="none" stroke="${lightCyan}" stroke-opacity="0.06" stroke-width="2"/>
-
-  <!-- Top Brand Pill -->
-  <rect x="340" y="140" width="400" height="72" rx="36" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-  <text x="540" y="187" text-anchor="middle" font-family="Roboto" font-size="32" font-weight="700" fill="#ffffff" letter-spacing="5">SUBMEANS</text>
-
   ${portraitVideoSvg}
 
+  <!-- Top Brand Pill -->
+  <rect x="270" y="130" width="540" height="58" rx="29" fill="rgba(7,25,54,0.72)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="540" y="168" text-anchor="middle" font-family="Roboto" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="1.5">SUBMEANS DIGITAL SERVICES</text>
+
   <!-- Scene Badge -->
-  <rect x="390" y="${badgeY}" width="300" height="58" rx="29" fill="${accent}"/>
-  <text x="540" y="${badgeY + 38}" text-anchor="middle" font-family="Roboto" font-size="26" font-weight="700" fill="${deepSapphire}" letter-spacing="2">${escapeXml(
+  <rect x="390" y="230" width="300" height="50" rx="25" fill="${accent}"/>
+  <text x="540" y="264" text-anchor="middle" font-family="Roboto" font-size="24" font-weight="700" fill="${deepSapphire}" letter-spacing="2">${escapeXml(
     badge.toUpperCase()
   )}</text>
 
-  <!-- Main Copy -->
   ${headlineSvg}
   ${subtextSvg}
-  ${extraSvg}
+  ${pillsSvg}
 
-  <!-- Bottom Footer -->
-  <text x="540" y="1720" text-anchor="middle" font-family="Roboto" font-size="30" font-weight="700" fill="#ffffff">${escapeXml(
-    service.name
-  )}</text>
-  <text x="540" y="1770" text-anchor="middle" font-family="Roboto" font-size="24" font-weight="400" fill="#7dd3fc">Fast • Reliable • 24/7  |  www.submeans.com</text>
+  <!-- Bottom CTA -->
+  <rect x="140" y="1650" width="800" height="96" rx="48" fill="url(#vCtaGrad)" stroke="#7dd3fc" stroke-opacity="0.75" stroke-width="2"/>
+  <text x="540" y="1711" text-anchor="middle" font-family="Roboto" font-size="38" font-weight="700" fill="#ffffff">Buy at www.submeans.com</text>
 </svg>`;
 
   const resvg = new Resvg(svg, {

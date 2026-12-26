@@ -75,13 +75,14 @@ export async function runAdvertGeneration(requestedServiceId) {
     }
   }
 
+  const outfitIndex = dayIndex + Math.floor(Math.random() * 5);
   if (!image) {
     image = renderBrandedPoster({
       brand,
       service,
       headline: copy.headline,
       subtext: copy.subtext,
-      dayIndex,
+      dayIndex: outfitIndex,
     });
   }
 
