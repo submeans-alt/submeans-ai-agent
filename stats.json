@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-26T13:15:07.448Z",
+  "updatedAt": "2026-12-26T13:40:18.429Z",
   "totals": {
-    "generated": 10,
+    "generated": 11,
     "approved": 6,
     "regenerated": 0,
     "skipped": 0,
-    "posters": 8,
+    "posters": 9,
     "videos": 2
   },
   "services": {
@@ -22,13 +22,19 @@
       "skipped": 0
     },
     "data": {
-      "generated": 2,
+      "generated": 3,
       "approved": 1,
       "regenerated": 0,
       "skipped": 0
     }
   },
   "recent": [
+    {
+      "at": "2026-12-26T13:40:18.429Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "generated"
+    },
     {
       "at": "2026-12-26T13:15:07.448Z",
       "serviceId": "data",
