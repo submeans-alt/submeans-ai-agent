@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-26T17:16:09.813Z",
+  "updatedAt": "2026-12-26T17:16:22.885Z",
   "totals": {
     "generated": 16,
-    "approved": 9,
+    "approved": 10,
     "regenerated": 1,
     "skipped": 0,
     "posters": 14,
@@ -23,7 +23,7 @@
     },
     "data": {
       "generated": 6,
-      "approved": 2,
+      "approved": 3,
       "regenerated": 1,
       "skipped": 0
     },
@@ -35,6 +35,12 @@
     }
   },
   "recent": [
+    {
+      "at": "2026-12-26T17:16:22.885Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "approved"
+    },
     {
       "at": "2026-12-26T17:16:09.813Z",
       "serviceId": "data",
@@ -145,12 +151,6 @@
     },
     {
       "at": "2026-12-25T20:09:06.371Z",
-      "serviceId": "exam",
-      "format": "poster",
-      "action": "generated"
-    },
-    {
-      "at": "2026-12-25T14:32:13.393Z",
       "serviceId": "exam",
       "format": "poster",
       "action": "generated"
