@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-26T13:14:43.968Z",
+  "updatedAt": "2026-12-26T13:15:07.448Z",
   "totals": {
     "generated": 10,
-    "approved": 5,
+    "approved": 6,
     "regenerated": 0,
     "skipped": 0,
     "posters": 8,
@@ -23,12 +23,18 @@
     },
     "data": {
       "generated": 2,
-      "approved": 0,
+      "approved": 1,
       "regenerated": 0,
       "skipped": 0
     }
   },
   "recent": [
+    {
+      "at": "2026-12-26T13:15:07.448Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "approved"
+    },
     {
       "at": "2026-12-26T13:14:43.968Z",
       "serviceId": "data",
