@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-26T17:16:22.885Z",
+  "updatedAt": "2026-12-26T20:34:34.290Z",
   "totals": {
-    "generated": 16,
+    "generated": 17,
     "approved": 10,
     "regenerated": 1,
     "skipped": 0,
     "posters": 14,
-    "videos": 2
+    "videos": 3
   },
   "services": {
     "electricity": {
@@ -16,7 +16,7 @@
       "skipped": 0
     },
     "exam": {
-      "generated": 4,
+      "generated": 5,
       "approved": 3,
       "regenerated": 0,
       "skipped": 0
@@ -35,6 +35,12 @@
     }
   },
   "recent": [
+    {
+      "at": "2026-12-26T20:34:34.290Z",
+      "serviceId": "exam",
+      "format": "video",
+      "action": "generated"
+    },
     {
       "at": "2026-12-26T17:16:22.885Z",
       "serviceId": "data",
@@ -148,12 +154,6 @@
       "serviceId": "exam",
       "format": "poster",
       "action": "approved"
-    },
-    {
-      "at": "2026-12-25T20:09:06.371Z",
-      "serviceId": "exam",
-      "format": "poster",
-      "action": "generated"
     }
   ]
 }
