@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-26T16:39:40.020Z",
+  "updatedAt": "2026-12-26T17:16:09.813Z",
   "totals": {
-    "generated": 15,
+    "generated": 16,
     "approved": 9,
     "regenerated": 1,
     "skipped": 0,
-    "posters": 13,
+    "posters": 14,
     "videos": 2
   },
   "services": {
@@ -22,7 +22,7 @@
       "skipped": 0
     },
     "data": {
-      "generated": 5,
+      "generated": 6,
       "approved": 2,
       "regenerated": 1,
       "skipped": 0
@@ -35,6 +35,12 @@
     }
   },
   "recent": [
+    {
+      "at": "2026-12-26T17:16:09.813Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "generated"
+    },
     {
       "at": "2026-12-26T16:39:40.020Z",
       "serviceId": "airtime",
@@ -147,12 +153,6 @@
       "at": "2026-12-25T14:32:13.393Z",
       "serviceId": "exam",
       "format": "poster",
-      "action": "generated"
-    },
-    {
-      "at": "2026-12-24T21:44:37.898Z",
-      "serviceId": "electricity",
-      "format": "video",
       "action": "generated"
     }
   ]
