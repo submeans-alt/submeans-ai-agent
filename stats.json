@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-29T00:50:16.346Z",
+  "updatedAt": "2026-12-29T15:37:49.763Z",
   "totals": {
-    "generated": 22,
+    "generated": 23,
     "approved": 14,
     "regenerated": 1,
     "skipped": 0,
-    "posters": 17,
+    "posters": 18,
     "videos": 5
   },
   "services": {
@@ -22,7 +22,7 @@
       "skipped": 0
     },
     "data": {
-      "generated": 11,
+      "generated": 12,
       "approved": 7,
       "regenerated": 1,
       "skipped": 0
@@ -35,6 +35,12 @@
     }
   },
   "recent": [
+    {
+      "at": "2026-12-29T15:37:49.763Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "generated"
+    },
     {
       "at": "2026-12-29T00:50:16.346Z",
       "serviceId": "data",
@@ -148,12 +154,6 @@
       "serviceId": "data",
       "format": "poster",
       "action": "generated"
-    },
-    {
-      "at": "2026-12-26T13:40:24.988Z",
-      "serviceId": "data",
-      "format": "poster",
-      "action": "regenerated"
     }
   ]
 }
