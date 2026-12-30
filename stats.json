@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T20:46:31.326Z",
+  "updatedAt": "2026-12-30T20:47:04.900Z",
   "totals": {
     "generated": 25,
-    "approved": 15,
+    "approved": 16,
     "regenerated": 1,
     "skipped": 0,
     "posters": 19,
@@ -23,7 +23,7 @@
     },
     "data": {
       "generated": 14,
-      "approved": 8,
+      "approved": 9,
       "regenerated": 1,
       "skipped": 0
     },
@@ -35,6 +35,12 @@
     }
   },
   "recent": [
+    {
+      "at": "2026-12-30T20:47:04.900Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "approved"
+    },
     {
       "at": "2026-12-30T20:46:31.326Z",
       "serviceId": "data",
@@ -148,12 +154,6 @@
       "serviceId": "data",
       "format": "poster",
       "action": "approved"
-    },
-    {
-      "at": "2026-12-26T16:36:00.826Z",
-      "serviceId": "data",
-      "format": "poster",
-      "action": "generated"
     }
   ]
 }
