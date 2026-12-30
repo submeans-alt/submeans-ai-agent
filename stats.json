@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-29T22:32:36.548Z",
+  "updatedAt": "2026-12-30T14:53:35.038Z",
   "totals": {
-    "generated": 24,
+    "generated": 25,
     "approved": 14,
     "regenerated": 1,
     "skipped": 0,
-    "posters": 18,
+    "posters": 19,
     "videos": 6
   },
   "services": {
@@ -22,7 +22,7 @@
       "skipped": 0
     },
     "data": {
-      "generated": 13,
+      "generated": 14,
       "approved": 7,
       "regenerated": 1,
       "skipped": 0
@@ -35,6 +35,12 @@
     }
   },
   "recent": [
+    {
+      "at": "2026-12-30T14:53:35.038Z",
+      "serviceId": "data",
+      "format": "poster",
+      "action": "generated"
+    },
     {
       "at": "2026-12-29T22:32:36.548Z",
       "serviceId": "data",
@@ -148,12 +154,6 @@
       "serviceId": "airtime",
       "format": "poster",
       "action": "approved"
-    },
-    {
-      "at": "2026-12-26T13:58:08.845Z",
-      "serviceId": "airtime",
-      "format": "poster",
-      "action": "generated"
     }
   ]
 }
