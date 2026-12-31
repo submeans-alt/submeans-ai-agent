@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-31T15:05:05.124Z",
+  "updatedAt": "2026-12-31T22:25:57.553Z",
   "totals": {
-    "generated": 27,
+    "generated": 28,
     "approved": 16,
     "regenerated": 1,
     "skipped": 0,
     "posters": 20,
-    "videos": 7
+    "videos": 8
   },
   "services": {
     "electricity": {
@@ -28,13 +28,19 @@
       "skipped": 0
     },
     "airtime": {
-      "generated": 3,
+      "generated": 4,
       "approved": 2,
       "regenerated": 0,
       "skipped": 0
     }
   },
   "recent": [
+    {
+      "at": "2026-12-31T22:25:57.553Z",
+      "serviceId": "airtime",
+      "format": "video",
+      "action": "generated"
+    },
     {
       "at": "2026-12-31T15:05:05.124Z",
       "serviceId": "airtime",
@@ -148,12 +154,6 @@
       "serviceId": "data",
       "format": "poster",
       "action": "generated"
-    },
-    {
-      "at": "2026-12-26T16:39:40.020Z",
-      "serviceId": "airtime",
-      "format": "poster",
-      "action": "approved"
     }
   ]
 }
